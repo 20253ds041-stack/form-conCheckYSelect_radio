@@ -1,0 +1,25 @@
+.container{
+    background-color: rgb(255, 248, 239);
+    width: 400px;
+    height: 600px;
+    margin-left: 400px;
+    border-radius: 10px;
+}
+
+.mb-3{
+    padding: 10px;
+    margin: 40px;
+}
+h1{
+    margin-left: 30px;
+    margin-top: 40px;
+}
+.check{
+    list-style: none;
+}
+#btn-save{
+    margin-left: 300px;
+    border-radius: 4px;
+    background-color: rgb(155, 141, 236);
+    color: aliceblue;
+}
