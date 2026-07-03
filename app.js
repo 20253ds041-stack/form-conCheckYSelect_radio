@@ -1,97 +1,79 @@
-// ==========================================
 // 1. CAPTURA DE ELEMENTOS DEL HTML
-// ==========================================
 const nombre = document.getElementById("nombre");
 const apellido = document.getElementById("apellidos");
 const edad = document.getElementById("edad");
-const caja = document.getElementById("tarjeta"); // Aquí se pintarán las tarjetas
+const pais = document.getElementById("pais"); // <-- AGREGADO
+const caja = document.getElementById("tarjeta"); 
 const btnSave = document.getElementById("btn-save");
 
-// ==========================================
-// 2. ARREGLO GLOBAL PARA GUARDAR LOS DATOS
-// ==========================================
+// ARREGLO GLOBAL
 const datos = [];
 
-// ==========================================
-// 3. FUNCIÓN: CREAR EL MOLDE HTML DE LA TARJETA
-// ==========================================
+// 2. FUNCIÓN: DISEÑO DE LA TARJETA (Modificado para mostrar País)
 const tarjeta = (dato) => {
     return `
-        <div class="col-md-5">
-            <div class="card shadow-sm text-start mb-3">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm text-start">
                 <div class="card-body">
                     <h5 class="card-title text-primary">${dato.nombre} ${dato.apellido}</h5>
                     <p class="card-text mb-1"><strong>Edad:</strong> ${dato.edad} años</p>
                     <p class="card-text mb-1"><strong>Sexo:</strong> ${dato.sexo}</p>
-                    <p class="card-text"><strong>Comida(s):</strong> ${dato.comida}</p>
+                    <p class="card-text mb-1"><strong>País:</strong> ${dato.pais}</p> <p class="card-text"><strong>Comida(s):</strong> ${dato.comida}</p>
                 </div>
             </div>
         </div>
     `;
 };
 
-// ==========================================
-// 4. FUNCIÓN: PINTAR LAS TARJETAS EN EL HTML
-// ==========================================
+// 3. FUNCIÓN: PINTAR EN PANTALLA
 const renderizarTarjeta = (listaDatos) => {
-    // Transformamos el array de datos en un array de strings HTML
     const ListaRenderizar = listaDatos.map((date) => {
         return tarjeta(date); 
     });
-    // Juntamos todo el HTML y lo metemos dentro del contenedor "caja"
     caja.innerHTML = ListaRenderizar.join("");
 };
 
-// ==========================================
-// 5. EVENTO: CLIC EN EL BOTÓN GUARDAR
-// ==========================================
+// 4. EVENTO CLIC
 btnSave.addEventListener("click", () => {
-
-    // A. Capturar texto y limpiar espacios vacíos
     const dataName = nombre.value.trim();
     const dataApe  = apellido.value.trim();
-    
-    // B. Capturar edad y convertirla a número entero
     const dataEdad = parseInt(edad.value, 10); 
+    const dataPais = pais.value; // <-- AGREGADO: Captura el país seleccionado
     
-    // C. Capturar el Radio Button de Sexo (el que esté marcado en este instante)
+    // Capturar Radio de Sexo
     const sexoSeleccionado = document.querySelector('input[name="sexo"]:checked');
     const dataSex  = sexoSeleccionado ? sexoSeleccionado.value : "";
     
-    // D. Capturar los Checkboxes de Comida que estén seleccionados
+    // Capturar múltiples Checkboxes de comida
     const checkboxesComida = document.querySelectorAll('input[name="comida"]:checked');
     const listaComidas = Array.from(checkboxesComida).map(cb => cb.value);
-    // Si seleccionó comidas, las junta con coma (ej: "Pizza, Tacos"). Si no, pone "Ninguna"
     const dataFood = listaComidas.length > 0 ? listaComidas.join(", ") : "Ninguna"; 
 
-    // E. CONDICIONAL: Validar que los campos obligatorios no estén vacíos
+    // VALIDACIÓN
     if (dataName !== "" && dataApe !== "" && !isNaN(dataEdad) && dataSex !== "") {
         
-        // Creamos el objeto y lo guardamos en el array global
+        // Guardar en el array incluyendo el país
         datos.push({
             nombre: dataName,
             apellido: dataApe,
             edad: dataEdad,
             sexo: dataSex,
+            pais: dataPais, // <-- AGREGADO
             comida: dataFood
         });
 
-        // F. LIMPIAR EL FORMULARIO PARA EL SIGUIENTE REGISTRO
+        // LIMPIAR FORMULARIO
         nombre.value = "";
         apellido.value = "";
         edad.value = "";
-        
-        // Desmarcar el Radio Button de sexo
+        pais.selectedIndex = 0; // Regresa el select a la primera opción (México)
         if (sexoSeleccionado) sexoSeleccionado.checked = false; 
-        
-        // Desmarcar TODOS los checkboxes de comida
         document.querySelectorAll('input[name="comida"]').forEach(cb => cb.checked = false);
 
-        // G. RENDERIZAR: Actualizar la pantalla con los nuevos datos
+        // MOSTRAR RESULTADOS
         renderizarTarjeta(datos);
 
     } else {
-        // Alerta por si falta rellenar algo
-        alert("Por favor, rellena todos los campos del formulario.");
+        alert("Por favor, rellena los campos obligatorios (Nombre, Apellido, Edad y Sexo).");
     }
 });
